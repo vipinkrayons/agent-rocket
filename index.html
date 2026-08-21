@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dispatch — Outreach Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- LEFT RAIL -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <div class="brand-mark">D</div>
+      <div class="brand-text">
+        <div class="brand-name">Dispatch</div>
+        <div class="brand-sub">outreach control</div>
+      </div>
+    </div>
+
+    <ol class="rail-steps">
+      <li class="rail-step" data-step="resume">
+        <span class="step-num">01</span>
+        <div class="step-body">
+          <div class="step-title">Your résumé</div>
+          <div class="step-status" id="resume-step-status">not loaded</div>
+        </div>
+      </li>
+      <li class="rail-step" data-step="targets">
+        <span class="step-num">02</span>
+        <div class="step-body">
+          <div class="step-title">Target companies</div>
+          <div class="step-status" id="targets-step-status">not loaded</div>
+        </div>
+      </li>
+      <li class="rail-step" data-step="credentials">
+        <span class="step-num">03</span>
+        <div class="step-body">
+          <div class="step-title">Credentials</div>
+          <div class="step-status" id="creds-step-status">not set</div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="rail-manifest">
+      <div class="manifest-label">Manifest</div>
+      <div class="manifest-row"><span>Loaded</span><span id="stat-total">0</span></div>
+      <div class="manifest-row"><span>Drafted</span><span id="stat-drafted">0</span></div>
+      <div class="manifest-row"><span>Sent</span><span id="stat-sent">0</span></div>
+    </div>
+
+    <div class="rail-footer">
+      Runs locally · nothing leaves your machine except calls to Qwen and Gmail
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- SETUP PANEL -->
+    <section class="panel setup-panel" id="panel-setup">
+      <header class="panel-header">
+        <h1>Load a pitch run</h1>
+        <p>Upload your résumé and your target list once, set your credentials, then generate and dispatch pitches one at a time — or all at once.</p>
+      </header>
+
+      <div class="setup-grid">
+
+        <div class="setup-card" id="card-resume">
+          <div class="card-eyebrow">01 · Résumé</div>
+          <h2>Your résumé</h2>
+          <p class="card-hint">PDF or DOCX. Used to ground every pitch in your real experience.</p>
+          <label class="dropzone" id="dropzone-resume">
+            <input type="file" id="input-resume" accept=".pdf,.docx" hidden>
+            <span class="dropzone-label" id="dropzone-resume-label">Choose file or drop it here</span>
+          </label>
+          <div class="card-result" id="resume-result"></div>
+        </div>
+
+        <div class="setup-card" id="card-targets">
+          <div class="card-eyebrow">02 · Targets</div>
+          <h2>Target companies</h2>
+          <p class="card-hint">.xlsx with columns: Company Name, Email, Contact Name, Country, Role/Focus, Details.</p>
+          <label class="dropzone" id="dropzone-targets">
+            <input type="file" id="input-targets" accept=".xlsx" hidden>
+            <span class="dropzone-label" id="dropzone-targets-label">Choose file or drop it here</span>
+          </label>
+          <div class="card-result" id="targets-result"></div>
+        </div>
+
+        <div class="setup-card" id="card-creds">
+          <div class="card-eyebrow">03 · Credentials</div>
+          <h2>Keys &amp; sender info</h2>
+          <p class="card-hint">Held in this browser tab only. Nothing is saved to disk.</p>
+
+          <div class="field-row">
+            <label>DashScope (Qwen) API key</label>
+            <input type="password" id="input-dashscope-key" placeholder="sk-...">
+          </div>
+          <div class="field-row">
+            <label>Account region</label>
+            <select id="input-region">
+              <option value="international">International</option>
+              <option value="china">China</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Gmail address</label>
+            <input type="email" id="input-gmail-address" placeholder="you@gmail.com">
+          </div>
+          <div class="field-row">
+            <label>Gmail app password</label>
+            <input type="password" id="input-gmail-password" placeholder="xxxx xxxx xxxx xxxx">
+          </div>
+          <div class="field-row">
+            <label>Your name</label>
+            <input type="text" id="input-sender-name" placeholder="As it should appear in emails">
+          </div>
+          <div class="field-row-group">
+            <div class="field-row">
+              <label>Phone <span class="optional">optional</span></label>
+              <input type="text" id="input-sender-phone">
+            </div>
+            <div class="field-row">
+              <label>LinkedIn <span class="optional">optional</span></label>
+              <input type="text" id="input-sender-linkedin">
+            </div>
+            <div class="field-row">
+              <label>Portfolio <span class="optional">optional</span></label>
+              <input type="text" id="input-sender-portfolio">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-open-manifest" id="btn-open-manifest" disabled>
+        Open manifest →
+      </button>
+    </section>
+
+    <!-- MANIFEST / LEDGER PANEL -->
+    <section class="panel ledger-panel hidden" id="panel-ledger">
+      <header class="panel-header ledger-header">
+        <div>
+          <h1>Manifest</h1>
+          <p id="ledger-subtitle">Companies loaded from your target list.</p>
+        </div>
+        <div class="ledger-actions">
+          <button class="btn-ghost" id="btn-back-setup">← Setup</button>
+          <button class="btn-primary" id="btn-generate-all">Draft all pending</button>
+        </div>
+      </header>
+
+      <div class="ledger-table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th class="col-stamp"></th>
+              <th>Company</th>
+              <th>Contact</th>
+              <th>Country</th>
+              <th>Status</th>
+              <th class="col-actions"></th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- EMAIL DRAWER -->
+<div class="drawer-backdrop" id="drawer-backdrop">
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-eyebrow" id="drawer-company"></div>
+        <div class="drawer-email" id="drawer-email-addr"></div>
+      </div>
+      <button class="drawer-close" id="drawer-close">✕</button>
+    </div>
+
+    <div class="drawer-body" id="drawer-body-empty">
+      <p class="drawer-empty-copy">No draft yet for this company.</p>
+      <button class="btn-primary" id="btn-draft-this">Draft this pitch</button>
+    </div>
+
+    <div class="drawer-body hidden" id="drawer-body-draft">
+      <div class="field-row">
+        <label>Subject</label>
+        <input type="text" id="drawer-subject">
+      </div>
+      <div class="field-row">
+        <label>Body</label>
+        <textarea id="drawer-body-text" rows="14"></textarea>
+      </div>
+      <div class="drawer-footer">
+        <button class="btn-ghost" id="btn-redraft-this">Regenerate</button>
+        <button class="btn-primary btn-send" id="btn-send-this">Send this pitch</button>
+      </div>
+      <div class="drawer-note" id="drawer-note"></div>
+    </div>
+
+    <div class="drawer-loading hidden" id="drawer-loading">
+      <div class="postmark-spin"></div>
+      <span>Drafting pitch…</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
